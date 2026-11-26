@@ -1,5 +1,7 @@
 # ISHMAEL
 
+![ISHMAEL: the white whale rising from a sea of folded bands](docs/ishmael_banner.png)
+
 *Call me ISHMAEL:* **I**n **S**upercells, **H**idden **M**omenta **A**re **E**asily **L**ocated.
 
 Notebooks and scripts for the paper *Band folding and unfolding for chemists: from molecular
