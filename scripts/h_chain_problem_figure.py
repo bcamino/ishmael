@@ -9,7 +9,7 @@ Same energy axis and the same k scale in 1/Å.  -> ../figures/figP_problem_2x.pn
 import os, sys
 import numpy as np
 import matplotlib.pyplot as plt
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
 import ishmael as lu
 
 A0, HA = 2.0, 27.211386

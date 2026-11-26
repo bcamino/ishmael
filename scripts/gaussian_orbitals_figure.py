@@ -84,5 +84,5 @@ ax.set_ylabel("χ (bohr$^{-3/2}$)")
 ax.legend(fontsize=7.5)
 ax.set_title("(h) The coefficients d$_i$ add three Gaussians\ninto one AO (H STO-3G 1s)", loc="left", fontsize=9.5, weight="bold", color=INK)
 
-fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures", "figS_gaussian_orbitals.png"), bbox_inches="tight")
+fig.savefig(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "figures", "figS_gaussian_orbitals.png"), bbox_inches="tight")
 print("saved")

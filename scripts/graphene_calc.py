@@ -8,7 +8,7 @@ data/graphene_a2.46.npz:
 """
 import os, sys, time
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
 import ishmael as lu
 from pyscf.pbc.dft import gen_grid
 

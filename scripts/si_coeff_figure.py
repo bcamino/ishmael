@@ -12,7 +12,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(HERE, "figures")
 INK, MUTED, GRID = "#1f1f1e", "#6b6a64", "#e4e3de"
 BLUE, ORANGE = "#2a78d6", "#eb6834"

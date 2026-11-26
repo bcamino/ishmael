@@ -4,7 +4,7 @@ Saves data/h_chain_prim_a2.0_nk24.npz and data/h_chain_<N>x_a2.0_nk<24/N>.npz, r
 paper_figures_sec3*.py. Run this first."""
 import os, sys
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
 import ishmael as lu
 
 A0, NK = 2.0, 24

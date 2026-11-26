@@ -8,7 +8,7 @@ figD_graphene_coeffs.png  p_z coefficients of one 3x3 pi orbital on the 18 atoms
 import os, sys
 import numpy as np
 import matplotlib.pyplot as plt
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
 import ishmael as lu
 
 HA = 27.211386

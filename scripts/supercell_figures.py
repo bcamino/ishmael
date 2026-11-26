@@ -118,5 +118,5 @@ ax.set_title(f"(b) One orbital, two bookkeepings: k = {th/A0:.3f} Å⁻¹ "
              f"({frac_str(kf)} of 2π/a, θ = ka = 45° per atom; K = k, i.e. "
              f"{frac_str(N*kf)} of 2π/A, 90° per supercell)",
              loc="left", fontsize=10.5, weight="bold", color=INK)
-fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures", "figF_cells_phases.png"), bbox_inches="tight")
+fig.savefig(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "figures", "figF_cells_phases.png"), bbox_inches="tight")
 plt.close(fig)

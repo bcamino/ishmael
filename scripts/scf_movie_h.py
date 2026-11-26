@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation, PillowWriter
 from pyscf.pbc import dft, scf
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import ishmael as lu
 from ishmael.unfold import ao_map, candidate_k, weights, resolve_degenerate
 
@@ -24,7 +24,7 @@ COLS = ["#2a78d6", "#eb6834", "#1baf7a", "#8a52c9"]
 plt.rcParams.update({"font.size": 9.5, "axes.edgecolor": MUTED, "axes.labelcolor": INK,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False,
                      "axes.spines.right": False, "legend.frameon": False, "figure.dpi": 110})
-here = os.path.dirname(os.path.abspath(__file__))
+here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(here, "figures"), exist_ok=True)
 
 # ------------------------------------------------------------------ calculations

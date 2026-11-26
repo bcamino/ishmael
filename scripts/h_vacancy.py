@@ -13,7 +13,7 @@ import os, sys
 import numpy as np
 import matplotlib.pyplot as plt
 from pyscf.pbc import gto
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
 import ishmael as lu
 
 A0, N, VSITE, HA, BOHR = 2.0, 8, 4, 27.211386, 0.52917721092

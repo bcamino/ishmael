@@ -13,3 +13,4 @@ data/*
 
 # CRYSTAL binary units of the reference run
 tests/crystal_ref/fort.*
+_backups/

@@ -8,7 +8,7 @@ same crystal sampled the same way. Usage: python si_calc.py [basis] [n]
 """
 import os, sys, time
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
 import ishmael as lu
 from pyscf.pbc.dft import gen_grid
 

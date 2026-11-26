@@ -3,7 +3,7 @@ for the background lines of the Si-Ge figures. 4x4x4 SCF.
 Usage: python sige_parents.py [xc=pbe]  ->  data/sige/parents_<xc>.npz"""
 import os, sys
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
 import ishmael as lu
 from sige_alloy import path, A_SI, A_GE
 

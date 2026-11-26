@@ -11,7 +11,7 @@ from fractions import Fraction
 import numpy as np
 import matplotlib.pyplot as plt
 from pyscf import gto
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
 import ishmael as lu
 
 A0, HA, BOHR = 2.0, 27.211386, 0.52917721092

@@ -3,7 +3,7 @@ in si_calc.py): save the orbitals at Gamma of the cubic cell, unfolded (degenera
 resolved to pure primitive k). -> data/si_conv_gamma.npz"""
 import os, sys, time
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
 import ishmael as lu
 from pyscf.pbc.dft import gen_grid
 HA, BOHR = 27.211386, 0.52917721092

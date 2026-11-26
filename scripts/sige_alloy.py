@@ -14,7 +14,7 @@ Usage: python sige_alloy.py <class 0-15 | list> [xc=pbe]   ->  data/sige/sige_<x
 """
 import os, sys, time, itertools
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
 import ishmael as lu
 
 HA, BOHR = 27.211386, 0.52917721092

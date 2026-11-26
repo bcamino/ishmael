@@ -12,7 +12,7 @@ Saves data/graphene_vacancy_3x3.npz; log data/graphene_vacancy.log.
 """
 import os, sys, time
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
 import ishmael as lu
 from pyscf.pbc import gto
 from pyscf.pbc.dft import gen_grid

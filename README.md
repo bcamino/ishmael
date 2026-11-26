@@ -51,21 +51,22 @@ perfect supercell they equal the weights from the plain coefficients (0 or 1).
 
 ## Reproducing the figures of the paper
 
+The scripts are in `scripts/`; run them from anywhere, e.g. `python scripts/h_chain_calc.py`.
 Each script writes its results to `data/` and its figures to `figures/`. Scripts that
 only plot need the corresponding calculation first:
 
 | Calculation | Figures |
 |---|---|
-| `h_chain_calc.py` | `paper_figures_sec3.py`, `paper_figures_sec34.py`, `paper_figures_sec36.py` |
-| `graphene_calc.py` | `graphene_figures.py` |
-| `graphene_vacancy.py`, `graphene_vacancy_states.py` | `graphene_vacancy_figures.py` |
-| `si_calc.py` | `si_figures.py` |
-| `sige_parents.py`, `sige_alloy.py <class>` (one per configuration, 0–15) | `sige_figures.py pbe 0,1,...,15` |
+| `scripts/h_chain_calc.py` | `scripts/paper_figures_sec3.py`, `scripts/paper_figures_sec34.py`, `scripts/paper_figures_sec36.py` |
+| `scripts/graphene_calc.py` | `scripts/graphene_figures.py` |
+| `scripts/graphene_vacancy.py`, `scripts/graphene_vacancy_states.py` | `scripts/graphene_vacancy_figures.py` |
+| `scripts/si_calc.py` | `scripts/si_figures.py` |
+| `scripts/sige_parents.py`, `scripts/sige_alloy.py <class>` (one per configuration, 0–15) | `scripts/sige_figures.py pbe 0,1,...,15` |
 
 These scripts run their own calculation and draw their figure in one go:
-`paper_figures_sec35.py`, `h_chain_problem_figure.py`, `h_dimer.py`, `h_vacancy.py`,
-`li_chain_figures.py`. These need no calculation: `supercell_figures.py`,
-`cells_figure.py`, `gaussian_orbitals_figure.py`.
+`scripts/paper_figures_sec35.py`, `scripts/h_chain_problem_figure.py`, `scripts/h_dimer.py`, `scripts/h_vacancy.py`,
+`scripts/li_chain_figures.py`. These need no calculation: `scripts/supercell_figures.py`,
+`scripts/cells_figure.py`, `scripts/gaussian_orbitals_figure.py`.
 
 The H-chain and Li-chain calculations take seconds to minutes on a laptop; graphene,
 silicon and each Si–Ge configuration take several minutes. Run heavy calculations one at a
