@@ -1,0 +1,14 @@
+name: ishmael
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - pyscf==2.15.0
+      - numpy
+      - scipy
+      - matplotlib
+      - jupyter
+      - nbformat
+      - -e .

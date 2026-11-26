@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ishmael"
+version = "0.1.0"
+description = "ISHMAEL (In Supercells, Hidden Momenta Are Easily Located): band unfolding for LCAO calculations with PySCF"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Bruno Camino" }]
+requires-python = ">=3.9"
+dependencies = ["pyscf>=2.6", "numpy", "scipy", "matplotlib"]
+
+[tool.setuptools]
+packages = ["ishmael"]
