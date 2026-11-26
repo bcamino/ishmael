@@ -10,7 +10,7 @@ from fractions import Fraction
 import numpy as np
 import matplotlib.pyplot as plt
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 
 A0, HA, BOHR = 2.0, 27.211386, 0.52917721092
 OUT = os.path.join(HERE, "figures")
@@ -37,8 +37,8 @@ def bands(res, kfr):
     return kpts / BOHR, np.array(e) * HA, np.array(c)
 
 
-prim = lu.chain("H", A0)
-P = lu.run(prim, [24, 1, 1], smearing=0.001)
+prim = ish.chain("H", A0)
+P = ish.run(prim, [24, 1, 1], smearing=0.001)
 occ = np.array(P["mf"].mo_occ)[:, 0]
 EF = P["eps"][np.argmin(abs(occ - 1.0)), 0] * HA          # the half-filled level, k = pi/2a
 kz = np.pi / A0
@@ -48,8 +48,8 @@ kpf = 2 * np.pi * kfine / A0
 
 runs = {}
 for N in (2, 3, 4):
-    sc = lu.supercell(prim, [N, 1, 1])
-    runs[N] = lu.run(sc, [24 // N, 1, 1], smearing=0.001)
+    sc = ish.supercell(prim, [N, 1, 1])
+    runs[N] = ish.run(sc, [24 // N, 1, 1], smearing=0.001)
 
 PIECE = ("#2a78d6", "#eb6834", "#1baf7a", "#8e5cd9")      # colour of piece 1..4
 Epr = Ep[:, 0] - EF                                       # energies relative to E_F
@@ -108,7 +108,7 @@ for c, N in enumerate((2, 3, 4)):
             gaps = np.abs(Es[iK] - Es[iK, n]); gaps[n] = np.inf
             if gaps.min() < 1e-3:              # degenerate pair (K = 0, zone edge): any mixture
                 continue
-            W = [lu.weights(Cs[iK][:, n], np.array([q, 0, 0]), np.zeros(N, int), T, 1)[0]
+            W = [ish.weights(Cs[iK][:, n], np.array([q, 0, 0]), np.zeros(N, int), T, 1)[0]
                  for q in cands]
             assert max(W) > 0.999
             m = int(piece(np.array([cands[int(np.argmax(W))]]))[0])
@@ -142,7 +142,7 @@ for N in (2, 3, 4):
     Kc, Es, Cs = bands(R, Kf)
     res = dict(cell=R["cell"], kpts=Kc, C=Cs, eps=Es / HA)
     pts = []
-    for u in lu.unfold(prim, res):
+    for u in ish.unfold(prim, res):
         for b in range(len(u["E"])):
             for m in range(len(u["k"])):
                 if u["W"][m, b] > 0.5:

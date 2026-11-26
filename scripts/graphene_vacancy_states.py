@@ -13,14 +13,14 @@ Saves data/graphene_vacancy_states.npz.
 import os, sys, time
 import numpy as np
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 from pyscf.pbc import gto
 from pyscf.pbc.dft import gen_grid, numint
 
 HA, BOHR = 27.211386, 0.52917721092
 t0 = time.time()
-prim = lu.graphene()
-sc = lu.supercell(prim, [3, 3, 1])
+prim = ish.graphene()
+sc = ish.supercell(prim, [3, 3, 1])
 X = sc.atom_coords() * BOHR
 V0 = np.load(os.path.join(HERE, "data", "graphene_vacancy_3x3.npz"))
 VAC = int(V0["vac_site"])
@@ -29,7 +29,7 @@ vac.a = (sc.lattice_vectors() * BOHR).tolist()
 vac.atom = [["C", tuple(float(v) for v in x)] for j, x in enumerate(X) if j != VAC]
 vac.basis, vac.unit, vac.verbose = "sto-3g", "A", 0
 vac.build()
-R = lu.run(vac, [4, 4, 1], smearing=0.001, grids=gen_grid.BeckeGrids(vac), max_cycle=200)
+R = ish.run(vac, [4, 4, 1], smearing=0.001, grids=gen_grid.BeckeGrids(vac), max_cycle=200)
 occ = np.array(R["mf"].mo_occ)
 EF = R["eps"][np.unravel_index(np.argmin(abs(occ - 1.0)), occ.shape)] * HA
 print("SCF E = %.8f (%s), E_F %.4f eV, %.0f s" % (R["E"], R["converged"], EF, time.time() - t0), flush=True)
@@ -62,7 +62,7 @@ def path(points, n):
 G, M, K = (0, 0), (0.5, 0), (1 / 3, 1 / 3)
 sf = path([G, M, K, G], [20, 10, 24])
 ks = vac.get_abs_kpts(np.column_stack([sf, np.zeros(len(sf))])) / BOHR
-Es, Cs = lu.bands(R, ks)
+Es, Cs = ish.bands(R, ks)
 Sh_s = share(ks, Cs)
 print("own path done (%.0f s)" % (time.time() - t0), flush=True)
 Sh_u = share(V0["ku"], V0["Cu"])                       # unfolded orbitals (primitive path)

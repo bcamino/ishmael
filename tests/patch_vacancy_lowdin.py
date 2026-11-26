@@ -5,19 +5,19 @@ import os, sys
 import numpy as np
 from scipy.linalg import eigh
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 from pyscf.pbc import gto
 BOHR, NCELL = 0.52917721092, 9
 f = os.path.join(HERE, "data", "graphene_vacancy_3x3.npz")
 d = dict(np.load(f))
-prim = lu.graphene(); sc = lu.supercell(prim, [3, 3, 1])
+prim = ish.graphene(); sc = ish.supercell(prim, [3, 3, 1])
 X = sc.atom_coords() * BOHR; vs = int(d["vac_site"])
 vac = gto.Cell(); vac.a = (sc.lattice_vectors() * BOHR).tolist()
 vac.atom = [["C", tuple(float(v) for v in x)] for j, x in enumerate(X) if j != vs]
 vac.basis, vac.unit, vac.verbose = "sto-3g", "A", 0; vac.build()
-trans_ao = lu.ao_map(prim, vac); prim_ao, trans = trans_ao; nao_p = prim.nao_nr()
+trans_ao = ish.ao_map(prim, vac); prim_ao, trans = trans_ao; nao_p = prim.nao_nr()
 kprim, E, C = d["ku"], d["Eu"] / 27.211386, d["Cu"]
-SK = lu.overlap(vac, kprim)
+SK = ish.overlap(vac, kprim)
 Wk = np.zeros(E.shape)
 for i, k in enumerate(kprim):
     ph = np.exp(-1j * trans @ k)

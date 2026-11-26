@@ -9,7 +9,7 @@ import os, sys
 import numpy as np
 import matplotlib.pyplot as plt
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 
 BOHR = 0.52917721092
 OUT = os.path.join(HERE, "figures")
@@ -32,7 +32,7 @@ def bonds(ax, pos, dmax, **kw):
 def graphene_panel(ax, cell, title, n_env=5):
     A, X = cell_data(cell)
     # environment: the infinite sheet around the cell, in grey
-    prim = lu.graphene()
+    prim = ish.graphene()
     Ap, Xp = cell_data(prim)
     env = np.array([x + i * Ap[0] + j * Ap[1] for i in range(-n_env, n_env + 1)
                     for j in range(-n_env, n_env + 1) for x in Xp])
@@ -45,7 +45,7 @@ def graphene_panel(ax, cell, title, n_env=5):
     corners = np.array([[0, 0, 0], A[0], A[0] + A[1], A[1], [0, 0, 0]])
     ax.fill(corners[:, 0], corners[:, 1], color=BLUE, alpha=0.08, zorder=0)
     ax.plot(corners[:, 0], corners[:, 1], "-", color=BLUE, lw=1.4, zorder=2)
-    Ap0, Xp0 = cell_data(lu.graphene())
+    Ap0, Xp0 = cell_data(ish.graphene())
     fB = (Xp0[1] @ np.linalg.inv(Ap0))[:2] % 1          # fractional position of sublattice B
     fr = (X @ np.linalg.inv(Ap0))[:, :2] % 1
     sub = (np.linalg.norm((fr - fB + 0.5) % 1 - 0.5, axis=1) < 1e-3).astype(int)
@@ -74,9 +74,9 @@ def box3d(ax, A, origin=np.zeros(3), **kw):
 
 def si_panel(ax, show_prim_atoms, title):
     a = 5.431
-    cub = lu.diamond_cubic(["Si"] * 8, a)
+    cub = ish.diamond_cubic(["Si"] * 8, a)
     Ac, Xc = cell_data(cub)
-    prim = lu.diamond(("Si", "Si"), a)
+    prim = ish.diamond(("Si", "Si"), a)
     Ap, Xp = cell_data(prim)
     box3d(ax, Ac, color=MUTED if show_prim_atoms else BLUE, lw=0.9 if show_prim_atoms else 1.4,
           ls="--" if show_prim_atoms else "-")
@@ -104,9 +104,9 @@ def si_panel(ax, show_prim_atoms, title):
 
 fig = plt.figure(figsize=(12, 3.6))
 ax = fig.add_subplot(1, 4, 1)
-graphene_panel(ax, lu.graphene(), "(a) graphene, primitive\n2 C atoms")
+graphene_panel(ax, ish.graphene(), "(a) graphene, primitive\n2 C atoms")
 ax = fig.add_subplot(1, 4, 2)
-graphene_panel(ax, lu.supercell(lu.graphene(), [3, 3, 1]), "(b) graphene, 3×3 supercell\n18 C atoms")
+graphene_panel(ax, ish.supercell(ish.graphene(), [3, 3, 1]), "(b) graphene, 3×3 supercell\n18 C atoms")
 ax = fig.add_subplot(1, 4, 3, projection="3d")
 si_panel(ax, True, "(c) Si, primitive fcc cell\n2 atoms (inside the cubic cell)")
 ax = fig.add_subplot(1, 4, 4, projection="3d")

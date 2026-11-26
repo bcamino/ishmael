@@ -12,7 +12,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pyscf import gto
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 
 A0, HA, BOHR = 2.0, 27.211386, 0.52917721092
 OUT = os.path.join(HERE, "figures")
@@ -41,18 +41,18 @@ def frac_str(f):
     return ("−" if fr < 0 else "") + s
 
 
-prim = lu.chain("H", A0)
+prim = ish.chain("H", A0)
 
 
 def load(N):
     tag = "prim_a2.0_nk24" if N == 1 else f"{N}x_a2.0_nk{NK[N]}"
     d = np.load(os.path.join(HERE, "data", f"h_chain_{tag}.npz"))
-    cell = prim if N == 1 else lu.supercell(prim, [N, 1, 1])
+    cell = prim if N == 1 else ish.supercell(prim, [N, 1, 1])
     return dict(cell=cell, kpts=d["kpts"], C=d["C"], eps=d["eps"])
 
 
 data = {N: load(N) for N in (1, 2, 3, 4)}
-unf = {N: lu.unfold(prim, data[N]) for N in (2, 3, 4)}
+unf = {N: ish.unfold(prim, data[N]) for N in (2, 3, 4)}
 
 
 def chain_coeffs(N, kf, natoms):

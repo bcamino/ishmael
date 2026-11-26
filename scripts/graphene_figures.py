@@ -9,7 +9,7 @@ import os, sys
 import numpy as np
 import matplotlib.pyplot as plt
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 
 HA = 27.211386
 OUT = os.path.join(HERE, "figures")
@@ -97,13 +97,13 @@ near = D["S_eps"][iG][abs(D["S_eps"][iG] - EF) < 0.05]
 print("3x3 Gamma levels within 50 meV of E_F:", np.round(near - EF, 5))
 
 # ------------------------------------------------------------------ coefficients
-prim = lu.graphene()
-sc = lu.supercell(prim, [3, 3, 1])
+prim = ish.graphene()
+sc = ish.supercell(prim, [3, 3, 1])
 lab = prim.ao_labels()
 PZ = [j for j, l in enumerate(lab) if l.split()[-1] == "2pz"]      # pz of atoms A, B
-prim_ao, trans = lu.ao_map(prim, sc)
+prim_ao, trans = ish.ao_map(prim, sc)
 res = dict(cell=sc, kpts=D["S_kpts"], eps=D["S_eps"] / HA, C=D["S_C"])
-U = lu.unfold(prim, res)
+U = ish.unfold(prim, res)
 best = None
 for iK, u in enumerate(U):
     if np.allclose(u["K"], 0):

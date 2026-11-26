@@ -41,11 +41,11 @@ A small Python package (about 400 lines) that builds the cells of the paper, run
 unfolds supercell orbitals:
 
 ```python
-import ishmael as lu
-prim = lu.chain("H", 2.0)                       # 1D H chain, STO-3G
-sc = lu.supercell(prim, [2, 1, 1])
-R = lu.run(sc, [12, 1, 1], smearing=0.001)       # PBE SCF on 12 k points
-U = lu.unfold(prim, R)                           # weights W[m, band] on each candidate k_m
+import ishmael as ish
+prim = ish.chain("H", 2.0)                       # 1D H chain, STO-3G
+sc = ish.supercell(prim, [2, 1, 1])
+R = ish.run(sc, [12, 1, 1], smearing=0.001)       # PBE SCF on 12 k points
+U = ish.unfold(prim, R)                           # weights W[m, band] on each candidate k_m
 ```
 
 Unfolding weights use the Löwdin-orthogonalised coefficients S^{1/2}c by default; for a

@@ -80,7 +80,7 @@ import matplotlib.pyplot as plt
 from pyscf import gto
 from pyscf.pbc import gto as pgto
 import warnings
-import ishmael as lu
+import ishmael as ish
 
 # PySCF warns that one (or three) electrons per cell do not match spin 0; for a closed-shell
 # metal with k points this is expected, so we silence it.
@@ -109,8 +109,8 @@ def fermi_level(res):
 """)
 
 md(r"""
-`lu.chain(element, a)` builds a one-dimensional chain (one atom per cell, along *x*), and
-`lu.run(cell, [nk, 1, 1], smearing=...)` runs a PBE calculation on `nk` k points. The
+`ish.chain(element, a)` builds a one-dimensional chain (one atom per cell, along *x*), and
+`ish.run(cell, [nk, 1, 1], smearing=...)` runs a PBE calculation on `nk` k points. The
 result is a dictionary that includes `kpts` (Å⁻¹), `kfrac`, `eps` (orbital energies in
 hartree, `[nk, nbands]`), `C` (coefficients, `[nk, nao, nbands]`), `S` (overlap matrices)
 and `mf`, the PySCF object itself.
@@ -138,8 +138,8 @@ $k_F = \pi/2a$.""")
 
 code(r"""
 a = 2.0
-prim = lu.chain("H", a)
-P = lu.run(prim, [24, 1, 1], smearing=0.001)       # 24 k points, smeared PBE
+prim = ish.chain("H", a)
+P = ish.run(prim, [24, 1, 1], smearing=0.001)       # 24 k points, smeared PBE
 print("converged:", P["converged"], "   energy per cell: %.6f Ha" % P["E"])
 kf = np.linspace(-0.5, 0.5, 201)                    # fine fractional k grid
 k, E, _ = bands(P, kf)
@@ -300,10 +300,10 @@ two atoms, $A = 2a$. The supercell zone is half as wide: it ends at $\pi/2a$. To
 primitive $k$ as before we use half as many k points, 12.
 """)
 code(r"""
-sc2 = lu.supercell(prim, [2, 1, 1])
-R2 = lu.run(sc2, [12, 1, 1], smearing=0.001)
+sc2 = ish.supercell(prim, [2, 1, 1])
+R2 = ish.run(sc2, [12, 1, 1], smearing=0.001)
 print("energy per primitive cell: %.8f (2x)  vs  %.8f Ha (primitive)" % (R2["E"] / 2, P["E"]))
-prim_ao, trans = lu.ao_map(prim, sc2)
+prim_ao, trans = ish.ao_map(prim, sc2)
 print("supercell AO -> primitive AO:", prim_ao, "   translation of each copy (Å):", trans[:, 0])
 """)
 
@@ -452,12 +452,12 @@ stub()
 sol(r"""
 runs = {2: R2}
 for N, nk in [(3, 8), (4, 6)]:
-    runs[N] = lu.run(lu.supercell(prim, [N, 1, 1]), [nk, 1, 1], smearing=0.001)
+    runs[N] = ish.run(ish.supercell(prim, [N, 1, 1]), [nk, 1, 1], smearing=0.001)
 
 plt.plot(k, E[:, 0], "k-", lw=3, alpha=0.25, label="primitive")
 for N, mk in [(2, "s"), (3, "^"), (4, "D")]:
     R = runs[N]
-    t = lu.ao_map(prim, R["cell"])[1][:, 0]
+    t = ish.ao_map(prim, R["cell"])[1][:, 0]
     pts = []
     for iK, K in enumerate(R["kpts"][:, 0]):
         ks = candidates(K, N)
@@ -477,20 +477,20 @@ md(r"""
 At which K does this happen, in each supercell, and onto which pair of $k$? Why can't the code
 tell them apart? Take the 3× cell at $K = 0$:
 Show that a suitable mixture of the two degenerate orbitals has $W = 1$. Hint: try
-$(\psi_1 \pm i\psi_2)/\sqrt2$, or diagonalise. Compare with `lu.unfold(prim, R)`, which does this for you.
+$(\psi_1 \pm i\psi_2)/\sqrt2$, or diagonalise. Compare with `ish.unfold(prim, R)`, which does this for you.
 """)
 stub()
 sol(r"""
 R3 = runs[3]
-t3 = lu.ao_map(prim, R3["cell"])[1][:, 0]
+t3 = ish.ao_map(prim, R3["cell"])[1][:, 0]
 iK0 = np.argmin(abs(R3["kfrac"][:, 0]))             # K = 0
 Cd = R3["C"][iK0][:, 1:3]                           # bands 2 and 3, degenerate
 print("energies at K = 0 (eV, relative to E_F):", np.round(R3["eps"][iK0] * HA - EF, 5))
 for s in (+1, -1):
     mix = (Cd[:, 0] + s * 1j * Cd[:, 1]) / np.sqrt(2)
     print("mixture %+d i:" % s, np.round([weight(mix, q, t3) for q in candidates(0.0, 3)], 3))
-U3 = lu.unfold(prim, R3)
-print("lu.unfold weights at K = 0 (rows: candidate k, columns: bands):")
+U3 = ish.unfold(prim, R3)
+print("ish.unfold weights at K = 0 (rows: candidate k, columns: bands):")
 print(np.round(U3[iK0]["W"], 3))
 """)
 answer(r"""It happens only at $K = 0$ and at the supercell zone edge $K = \pi/Na$, where two
@@ -501,7 +501,7 @@ degenerate eigenvectors is also an eigenvector, so the diagonaliser returns an a
 the real combinations ($\cos$ and $\sin$ waves), each half $+k$ and half $-k$. A complex
 combination $(\psi_1 \pm i\psi_2)/\sqrt2$ gives pure $\pm k$ with $W = 1$. In general one looks,
 inside the degenerate set, for the combinations with the largest weight on each candidate $k$,
-which is what `lu.unfold` does (§3.8 of the paper).""")
+which is what `ish.unfold` does (§3.8 of the paper).""")
 
 md(r"""
 **Exercise 4.4 (The weights always add up to one, §3.8).** Take a vector of $N = 4$ *random*
@@ -533,10 +533,10 @@ md(r"""
 Folding in two and three dimensions works exactly as along the chain: a supercell $\mathbf K$
 collects the $N$ primitive wavevectors $\mathbf k_m = \mathbf K + \mathbf G_m$, where the
 $\mathbf G_m$ are the reciprocal lattice vectors of the supercell that are distinct modulo the
-primitive ones. `lu.candidate_k(prim, sc, K)` lists them. No SCF is needed for this part.
+primitive ones. `ish.candidate_k(prim, sc, K)` lists them. No SCF is needed for this part.
 
-**Exercise 5.1 (Graphene).** Build the primitive cell, `lu.graphene()`, and the $3\times3$
-supercell, `lu.supercell(gr, [3, 3, 1])`. List the nine primitive wavevectors that fold onto
+**Exercise 5.1 (Graphene).** Build the primitive cell, `ish.graphene()`, and the $3\times3$
+supercell, `ish.supercell(gr, [3, 3, 1])`. List the nine primitive wavevectors that fold onto
 $\Gamma$ of the supercell, in fractions of the primitive reciprocal vectors. Which of them are the
 corners of the zone, K $= (\tfrac13, \tfrac13)$ and K$' = (-\tfrac13, -\tfrac13)$? Why does the
 Dirac point appear at $\Gamma$ in a $3\times3$ supercell, and would it in a $2\times2$ one?
@@ -549,10 +549,10 @@ def to_frac(prim, ks):
     f = ks @ np.linalg.inv(B)
     return (np.round(f, 4) + 0.5) % 1 - 0.5          # into [-1/2, 1/2)
 
-gr = lu.graphene()
+gr = ish.graphene()
 for n in (3, 2):
-    grn = lu.supercell(gr, [n, n, 1])
-    f = to_frac(gr, lu.candidate_k(gr, grn, np.zeros(3)))[:, :2]
+    grn = ish.supercell(gr, [n, n, 1])
+    f = to_frac(gr, ish.candidate_k(gr, grn, np.zeros(3)))[:, :2]
     print("%dx%d: primitive k folding onto Gamma:" % (n, n), [tuple(np.round(v, 3)) for v in f])
 """)
 answer(r"""In the $3\times3$ cell the nine wavevectors are $(i/3, j/3)$ with $i, j = -1, 0, 1$; they
@@ -564,16 +564,16 @@ $\Gamma$. Whether it folds to $\Gamma$ depends on whether the supercell is a mul
 md(r"""
 **Exercise 5.2 (Silicon).** The cubic cell of silicon is a supercell of the primitive fcc cell
 with the non-diagonal matrix $M = \begin{pmatrix}-1&1&1\\1&-1&1\\1&1&-1\end{pmatrix}$. Build it with
-`lu.supercell(si, M)`, where `si = lu.diamond(("Si", "Si"), 5.431)`. How many primitive
+`ish.supercell(si, M)`, where `si = ish.diamond(("Si", "Si"), 5.431)`. How many primitive
 wavevectors fold onto $\Gamma$ of the cubic cell? Express them in units of $2\pi/a$ (Cartesian).
 Which special points are they?
 """)
 stub()
 sol(r"""
-si = lu.diamond(("Si", "Si"), 5.431)
+si = ish.diamond(("Si", "Si"), 5.431)
 M = [[-1, 1, 1], [1, -1, 1], [1, 1, -1]]
-cub = lu.supercell(si, M)
-ks = lu.candidate_k(si, cub, np.zeros(3))
+cub = ish.supercell(si, M)
+ks = ish.candidate_k(si, cub, np.zeros(3))
 print("N =", len(ks))
 print("k in units of 2pi/a (Cartesian):")
 print(np.round(ks * 5.431 / (2 * np.pi), 3))
@@ -601,8 +601,8 @@ are σ and mix. 2p$_y$ and 2p$_z$ are π and mix with nothing else.""")
 
 code(r"""
 aLi = 3.0
-li = lu.chain("Li", aLi)
-L = lu.run(li, [24, 1, 1], smearing=0.001)
+li = ish.chain("Li", aLi)
+L = ish.run(li, [24, 1, 1], smearing=0.001)
 labels = li.ao_labels()
 print(labels)
 kfL = np.linspace(0, 0.5, 101)
@@ -667,13 +667,13 @@ md(r"""
 **Exercise 6.4 (Li in a 2× cell).** Run the 2× Li supercell on 12 k points. At
 $K = \tfrac{1}{12}\cdot\tfrac{2\pi}{2a}$, compute for every orbital the angle
 $\arg(c_{\mu,2}/c_{\mu,1})$ separately for each AO $\mu$ that has a sizeable coefficient. Do
-the AOs agree? What does that tell you? Then confirm with `lu.unfold` that every weight is 0 or 1.
+the AOs agree? What does that tell you? Then confirm with `ish.unfold` that every weight is 0 or 1.
 """)
 stub()
 sol(r"""
-sc2L = lu.supercell(li, [2, 1, 1])
-R2L = lu.run(sc2L, [12, 1, 1], smearing=0.001)
-pao, tL = lu.ao_map(li, sc2L)
+sc2L = ish.supercell(li, [2, 1, 1])
+R2L = ish.run(sc2L, [12, 1, 1], smearing=0.001)
+pao, tL = ish.ao_map(li, sc2L)
 iK = np.argmin(abs(R2L["kfrac"][:, 0] - 1 / 12))
 CK = R2L["C"][iK]
 for b in range(10):
@@ -681,7 +681,7 @@ for b in range(10):
            for m in range(5) if abs(CK[pao == m][0, b]) > 0.05]
     print("orbital %2d  E - E_F = %8.3f eV  angles per AO: %s"
           % (b, R2L["eps"][iK, b] * HA - EFL, np.round(ang, 1)))
-U2L = lu.unfold(li, R2L)
+U2L = ish.unfold(li, R2L)
 W = np.concatenate([u["W"].ravel() for u in U2L])
 print("weights are all 0 or 1:", np.allclose(W * (1 - W), 0, atol=1e-6))
 """)
@@ -704,7 +704,7 @@ perfect supercell this does not matter, because $\mathbf S$ has the primitive tr
 symmetry and does not mix different $k$: every weight is 0 or 1 either way. For a mixed orbital
 it does matter, and the weight must be taken on the Löwdin-orthogonalised coefficients
 $\mathbf c' = \mathbf S^{1/2}\mathbf c$, with $\mathbf S$ the overlap matrix of the supercell at
-the same $K$ (`lu.overlap(cell, K)`). Then the formula of Part 4 applies unchanged to $\mathbf c'$.
+the same $K$ (`ish.overlap(cell, K)`). Then the formula of Part 4 applies unchanged to $\mathbf c'$.
 
 ### 7.1 A distortion: dimerise the chain
 Move every second atom of the 2× cell by $\delta$ along the chain, so the bonds alternate
@@ -730,7 +730,7 @@ def dimer_chain(delta, a=2.0):
 
 
 delta = 0.15
-D = lu.run(dimer_chain(delta), [12, 1, 1], smearing=0.001)
+D = ish.run(dimer_chain(delta), [12, 1, 1], smearing=0.001)
 print("dimerised (delta = %.2f Å): energy per atom %.6f Ha vs %.6f Ha ideal"
       % (delta, D["E"] / 2, P["E"]))
 """)
@@ -744,7 +744,7 @@ def lowdin(c, S):
 
 KfD = np.linspace(0, 0.5, 61)                       # fractions of 2pi/2a
 KD, ED, CD = bands(D, KfD)
-SD = lu.overlap(D["cell"], np.column_stack([KD, 0 * KD, 0 * KD]))   # S(K) of the dimerised cell
+SD = ish.overlap(D["cell"], np.column_stack([KD, 0 * KD, 0 * KD]))   # S(K) of the dimerised cell
 ED = ED - EF                                        # E_F of the ideal chain, to compare with its band
 t_ideal = np.array([0.0, a])
 fig, ax = plt.subplots(figsize=(7, 4))
@@ -798,7 +798,7 @@ vac.a = [[N8 * a, 0, 0], [0, 15, 0], [0, 0, 15]]
 vac.basis, vac.unit, vac.dimension, vac.verbose = "sto-3g", "A", 1, 0
 vac.low_dim_ft_type = "inf_vacuum"
 vac.build()
-V = lu.run(vac, [4, 1, 1], smearing=0.001)
+V = ish.run(vac, [4, 1, 1], smearing=0.001)
 print("electrons per cell:", vac.nelectron, "  converged:", V["converged"])
 t8 = np.arange(N8) * a                              # ideal positions of the 8 sites
 sites = [j for j in range(N8) if j != VAC]
@@ -807,7 +807,7 @@ stub()
 sol(r"""
 KfV = np.linspace(0, 0.5, 21)                        # fractions of 2pi/8a
 KV, EV, CV = bands(V, KfV)
-SV = lu.overlap(vac, np.column_stack([KV, 0 * KV, 0 * KV]))         # S(K) of the vacancy cell
+SV = ish.overlap(vac, np.column_stack([KV, 0 * KV, 0 * KV]))         # S(K) of the vacancy cell
 EV = EV - EF                                        # E_F of the ideal chain, as in 7.1
 fig, ax = plt.subplots(figsize=(7, 4))
 ax.plot(k, E[:, 0], "k-", lw=3, alpha=0.2)
@@ -848,7 +848,7 @@ stub()
 sol(r"""
 rows = []
 for aa in (1.0, 1.5, 2.0, 2.5, 3.0):
-    Pa = lu.run(lu.chain("H", aa), [24, 1, 1], smearing=0.001)
+    Pa = ish.run(ish.chain("H", aa), [24, 1, 1], smearing=0.001)
     _, Ea, _ = bands(Pa, np.linspace(0, 0.5, 41))
     s = gto.M(atom=f"H 0 0 0; H {aa} 0 0", basis="sto-3g").intor("int1e_ovlp")[0, 1]
     rows.append((aa, s, Ea.max() - Ea.min()))
@@ -861,7 +861,7 @@ md(r"""
 ### 8.2 More ideas
 * Change the basis set of the H chain to `"6-31g"` or `"cc-pvdz"`. How many bands now? Which
   ones are physically meaningful?
-* Replace PBE by Hartree–Fock (`lu.run(..., xc="hf")`). What happens to the bandwidth, and to
+* Replace PBE by Hartree–Fock (`ish.run(..., xc="hf")`). What happens to the bandwidth, and to
   the states near $E_F$?
 * Dimerise a 4× cell instead of a 2× cell, with the pattern short–long–long–long. Which
   candidates mix now, and where do gaps open?

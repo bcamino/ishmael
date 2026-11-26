@@ -3,24 +3,24 @@ with and without smearing; unfolding checks as for He. Saves data/h_chain_*.npz.
 import sys, time, os
 import numpy as np
 sys.path.insert(0, ".")
-import ishmael as lu
+import ishmael as ish
 os.makedirs("data", exist_ok=True)
 nk = int(sys.argv[1]) if len(sys.argv) > 1 else 24
 sigma = float(sys.argv[2]) if len(sys.argv) > 2 else 0.001
 sig = None if sigma == 0 else sigma
 tag = f"nk{nk}_s{sigma:g}"
-prim = lu.chain("H", 0.966)
+prim = ish.chain("H", 0.966)
 t0 = time.time()
-P = lu.run(prim, [nk, 1, 1], smearing=sig, max_cycle=200)
+P = ish.run(prim, [nk, 1, 1], smearing=sig, max_cycle=200)
 kp = P["kpts"][:, 0]
 print(f"[{tag}] primitive: E = {P['E']:.8f} Ha, converged {P['converged']}, "
       f"{P['mf'].cycles if hasattr(P['mf'],'cycles') else '?'} cycles ({time.time()-t0:.1f} s)")
 np.savez(f"data/h_chain_prim_{tag}.npz", kpts=P["kpts"], eps=P["eps"], C=P["C"], E=P["E"])
 for N in (2, 3, 4):
     t0 = time.time()
-    sc = lu.supercell(prim, [N, 1, 1])
-    R = lu.run(sc, [nk // N, 1, 1], smearing=sig, max_cycle=200, record=True)
-    U = lu.unfold(prim, R)
+    sc = ish.supercell(prim, [N, 1, 1])
+    R = ish.run(sc, [nk // N, 1, 1], smearing=sig, max_cycle=200, record=True)
+    U = ish.unfold(prim, R)
     W = np.array([u["W"] for u in U])
     errs = []
     for u in U:

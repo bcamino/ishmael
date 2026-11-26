@@ -9,7 +9,7 @@ data/graphene_a2.46.npz:
 import os, sys, time
 import numpy as np
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 from pyscf.pbc.dft import gen_grid
 
 HA, BOHR = 27.211386, 0.52917721092
@@ -30,14 +30,14 @@ def bands_at(res, frac):
     cell = res["cell"]
     f3 = np.column_stack([frac, np.zeros(len(frac))])
     kpts = cell.get_abs_kpts(f3) / BOHR
-    e, c = lu.bands(res, kpts)
+    e, c = ish.bands(res, kpts)
     return kpts, e, c
 
 
-prim = lu.graphene()
+prim = ish.graphene()
 # all-electron C: atom-centred (Becke) grids, identical in every cell (the uniform FFT grid
 # gives cell-shape-dependent integration errors of ~10 mHa)
-P = lu.run(prim, [12, 12, 1], smearing=0.001, grids=gen_grid.BeckeGrids(prim), max_cycle=150)
+P = ish.run(prim, [12, 12, 1], smearing=0.001, grids=gen_grid.BeckeGrids(prim), max_cycle=150)
 print("prim E = %.8f Ha  converged %s  (%.0f s)" % (P["E"], P["converged"], time.time() - t0))
 occ = np.array(P["mf"].mo_occ)
 EF = P["mf"].get_fermi() * HA if hasattr(P["mf"], "get_fermi") else None
@@ -48,8 +48,8 @@ G, M, K = (0, 0), (0.5, 0), (1 / 3, 1 / 3)
 pf = path([G, M, K, G], [60, 30, 70])
 kp, Ep, Cp = bands_at(P, pf)
 
-sc = lu.supercell(prim, [3, 3, 1])
-S = lu.run(sc, [4, 4, 1], smearing=0.001, grids=gen_grid.BeckeGrids(sc), max_cycle=150)
+sc = ish.supercell(prim, [3, 3, 1])
+S = ish.run(sc, [4, 4, 1], smearing=0.001, grids=gen_grid.BeckeGrids(sc), max_cycle=150)
 print("3x3 E/9 = %.8f Ha  diff %.2e  converged %s  (%.0f s)" %
       (S["E"] / 9, S["E"] / 9 - P["E"], S["converged"], time.time() - t0))
 iG = int(np.argmin(np.linalg.norm(S["kfrac"], axis=1)))
@@ -62,7 +62,7 @@ print("own path done (%.0f s)" % (time.time() - t0))
 uf = path([G, M, K, G], [30, 15, 35])                 # primitive path for the unfolding
 kprim = prim.get_abs_kpts(np.column_stack([uf, np.zeros(len(uf))])) / BOHR
 _, Eu, Cu = bands_at(S, sc.get_scaled_kpts(kprim * BOHR)[:, :2])
-U = lu.unfold(prim, dict(cell=sc, kpts=kprim, eps=Eu, C=Cu))
+U = ish.unfold(prim, dict(cell=sc, kpts=kprim, eps=Eu, C=Cu))
 Bp = 2 * np.pi * np.linalg.inv(prim.lattice_vectors() * BOHR).T
 Wu = []
 for u, k in zip(U, kprim):

@@ -25,13 +25,13 @@ def reweight(d):
     """Weights of the path k, re-unfolded from the saved coefficients with a degeneracy
     tolerance TOL (the driver used 1e-5 Ha, which leaves degenerate X levels unresolved)."""
     sys.path.insert(0, HERE)
-    import ishmael as lu
+    import ishmael as ish
     BOHR = 0.52917721092
     a = float(d["a"])
-    cell = lu.diamond_cubic(["Ge" if b else "Si" for b in d["bits"]], a)
-    prim = lu.diamond(("Si", "Si"), a)
+    cell = ish.diamond_cubic(["Ge" if b else "Si" for b in d["bits"]], a)
+    prim = ish.diamond(("Si", "Si"), a)
     kp = d["kpath"]
-    U = lu.unfold(prim, dict(cell=cell, kpts=kp, eps=d["eps"] / 27.211386, C=d["C"]),
+    U = ish.unfold(prim, dict(cell=cell, kpts=kp, eps=d["eps"] / 27.211386, C=d["C"]),
                   tol=TOL, ignore_species=True)
     Bi = np.linalg.inv(2 * np.pi * np.linalg.inv(prim.lattice_vectors() * BOHR).T)
     W = []

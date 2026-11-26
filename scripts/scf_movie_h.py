@@ -13,7 +13,7 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 from pyscf.pbc import dft, scf
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import ishmael as lu
+import ishmael as ish
 from ishmael.unfold import ao_map, candidate_k, weights, resolve_degenerate
 
 HA = 27.211386
@@ -28,8 +28,8 @@ here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(here, "figures"), exist_ok=True)
 
 # ------------------------------------------------------------------ calculations
-prim = lu.chain("H", A0)
-P = lu.run(prim, [NK, 1, 1], smearing=SIGMA)
+prim = ish.chain("H", A0)
+P = ish.run(prim, [NK, 1, 1], smearing=SIGMA)
 EF = P["mf"].mo_energy  # placeholder to keep mf alive
 occ = np.array(P["mf"].mo_occ)
 eF = 0.5 * (max(e for es, os_ in zip(P["eps"], occ) for e, o in zip(es, os_) if o > 1.0)
@@ -37,7 +37,7 @@ eF = 0.5 * (max(e for es, os_ in zip(P["eps"], occ) for e, o in zip(es, os_) if 
 kp = P["kpts"][:, 0]
 order = np.argsort(kp)
 
-sc = lu.supercell(prim, [N, 1, 1])
+sc = ish.supercell(prim, [N, 1, 1])
 kpts = sc.make_kpts([NK // N, 1, 1], wrap_around=True)
 mf = dft.KRKS(sc, kpts).density_fit()
 mf.xc = "pbe"
@@ -64,7 +64,7 @@ print(f"converged {mf.converged} in {len(frames)} cycles; E/N - E_prim = "
 
 # unfold every cycle
 prim_ao, trans = ao_map(prim, sc)
-Kc = kpts / lu.run.__globals__["BOHR"]
+Kc = kpts / ish.run.__globals__["BOHR"]
 cand = [candidate_k(prim, sc, K) for K in Kc]
 for f in frames:
     pts = []

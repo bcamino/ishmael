@@ -4,20 +4,20 @@ import os, sys, glob
 import numpy as np
 from scipy.linalg import eigh
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 from pyscf.pbc import gto
 BOHR = 0.52917721092
 
 # ---------------------------------------------------------------- graphene vacancy
 d = np.load(os.path.join(HERE, "data", "graphene_vacancy_3x3.npz"))
-prim = lu.graphene(); sc = lu.supercell(prim, [3, 3, 1])
+prim = ish.graphene(); sc = ish.supercell(prim, [3, 3, 1])
 X = sc.atom_coords() * BOHR; vs = int(d["vac_site"])
 vac = gto.Cell(); vac.a = (sc.lattice_vectors() * BOHR).tolist()
 vac.atom = [["C", tuple(float(v) for v in x)] for j, x in enumerate(X) if j != vs]
 vac.basis, vac.unit, vac.verbose = "sto-3g", "A", 0; vac.build()
-pa, tr = lu.ao_map(prim, vac); nao = prim.nao_nr()
+pa, tr = ish.ao_map(prim, vac); nao = prim.nao_nr()
 ku, E, Cu = d["ku"], d["Eu"] / 27.211386, d["Cu"]
-SK = lu.overlap(vac, ku)
+SK = ish.overlap(vac, ku)
 Wp, Ws, Wl = np.zeros(E.shape), np.zeros(E.shape), np.zeros(E.shape)
 for i, k in enumerate(ku):
     C, S = Cu[i], SK[i]
@@ -56,16 +56,16 @@ print("  counts W>0.85: plain %d S %d;  0.01<W<0.5: plain %d S %d"
          ((Ws > .01) & (Ws < .5)).sum()))
 
 # ---------------------------------------------------------------- Si-Ge
-psi = lu.diamond(("Si", "Si"), 5.43)
+psi = ish.diamond(("Si", "Si"), 5.43)
 for f in sorted(glob.glob(os.path.join(HERE, "data", "sige", "sige_pbe_c*.npz"))):
     s = np.load(f); a = float(s["a"])
-    cell = lu.diamond_cubic(["Ge" if b else "Si" for b in s["bits"]], a)
-    prim = lu.diamond(("Si", "Si"), a)
+    cell = ish.diamond_cubic(["Ge" if b else "Si" for b in s["bits"]], a)
+    prim = ish.diamond(("Si", "Si"), a)
     kp = s["kpath"]; Bi = np.linalg.inv(2 * np.pi * np.linalg.inv(prim.lattice_vectors() * BOHR).T)
     res = dict(cell=cell, kpts=kp, eps=s["eps"] / 27.211386, C=s["C"])
     out = {}
     for m in ("plain", "S", "lowdin"):
-        U = lu.unfold(prim, res, tol=1e-4, ignore_species=True, metric=m)
+        U = ish.unfold(prim, res, tol=1e-4, ignore_species=True, metric=m)
         W = []
         for u, k in zip(U, kp):
             dd = [np.linalg.norm((q - k) @ Bi - np.round((q - k) @ Bi)) for q in u["k"]]

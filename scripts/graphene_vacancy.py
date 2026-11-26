@@ -13,7 +13,7 @@ Saves data/graphene_vacancy_3x3.npz; log data/graphene_vacancy.log.
 import os, sys, time
 import numpy as np
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 from pyscf.pbc import gto
 from pyscf.pbc.dft import gen_grid
 
@@ -27,8 +27,8 @@ def say(*a):
     print(msg, flush=True); log.write(msg + "\n"); log.flush()
 
 
-prim = lu.graphene()
-sc = lu.supercell(prim, [3, 3, 1])
+prim = ish.graphene()
+sc = ish.supercell(prim, [3, 3, 1])
 X = sc.atom_coords() * BOHR
 ctr = (sc.lattice_vectors() * BOHR)[:2].sum(0) / 2
 VAC_SITE = int(np.argmin(np.linalg.norm(X[:, :2] - ctr[:2], axis=1)))   # atom nearest the centre
@@ -40,7 +40,7 @@ vac.build()
 say("vacancy at supercell atom %d, %d atoms, %d AOs, %d electrons"
     % (VAC_SITE, vac.natm, vac.nao_nr(), vac.nelectron))
 
-R = lu.run(vac, [4, 4, 1], smearing=0.001, grids=gen_grid.BeckeGrids(vac), max_cycle=200)
+R = ish.run(vac, [4, 4, 1], smearing=0.001, grids=gen_grid.BeckeGrids(vac), max_cycle=200)
 occ = np.array(R["mf"].mo_occ)
 say("SCF E = %.8f Ha  converged %s  (%.0f s)" % (R["E"], R["converged"], time.time() - t0))
 eps = R["eps"] * HA
@@ -61,14 +61,14 @@ def path(points, n):
 G, M, K = (0, 0), (0.5, 0), (1 / 3, 1 / 3)
 uf = path([G, M, K, G], [30, 15, 35])
 kprim = prim.get_abs_kpts(np.column_stack([uf, np.zeros(len(uf))])) / BOHR
-E, C = lu.bands(R, kprim)
+E, C = ish.bands(R, kprim)
 say("bands on the primitive path done (%.0f s)" % (time.time() - t0))
 
-prim_ao, trans = lu.ao_map(prim, vac)
+prim_ao, trans = ish.ao_map(prim, vac)
 nao_p = prim.nao_nr()
 from scipy.linalg import eigh
 Wk = np.zeros(E.shape)
-SK = lu.overlap(vac, kprim)
+SK = ish.overlap(vac, kprim)
 for i, k in enumerate(kprim):
     ph = np.exp(-1j * trans @ k)
     w_, V_ = np.linalg.eigh(SK[i])

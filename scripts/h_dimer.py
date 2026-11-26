@@ -3,7 +3,7 @@
 Atom 2 is moved by delta: bonds 2 - delta and 2 + delta Å. The cell keeps the AO map of
 the ideal 2x cell (one 1s per site), and the weights are computed with the ideal
 translations t_j = 0, a, so they measure how far each orbital is from a pure primitive k.
-The weights use the Lowdin-orthogonalised coefficients S^{1/2} c (lu.weights with S).
+The weights use the Lowdin-orthogonalised coefficients S^{1/2} c (ish.weights with S).
 Saves data/h_dimer.npz.  -> ../figures/figW_h_dimer.png
 """
 import os, sys
@@ -11,7 +11,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pyscf.pbc import gto
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 
 A0, HA = 2.0, 27.211386
 OUT = os.path.join(HERE, "figures")
@@ -38,10 +38,10 @@ Kf = np.linspace(0, 1, 41)                                # K in units of 2pi/2a
 Kabs = Kf * G2 / 2 * 2                                    # 0 .. pi/2a
 res = {}
 for d in deltas:
-    R = lu.run(dimer_chain(d), [12, 1, 1], smearing=0.001)
-    E, C = lu.bands(R, np.column_stack([Kabs / 2, 0 * Kabs, 0 * Kabs]))
+    R = ish.run(dimer_chain(d), [12, 1, 1], smearing=0.001)
+    E, C = ish.bands(R, np.column_stack([Kabs / 2, 0 * Kabs, 0 * Kabs]))
     res[d] = dict(E=R["E"] / 2, Eb=E * HA, C=C,
-                  S=lu.overlap(R["cell"], np.column_stack([Kabs / 2, 0 * Kabs, 0 * Kabs])))
+                  S=ish.overlap(R["cell"], np.column_stack([Kabs / 2, 0 * Kabs, 0 * Kabs])))
     print("delta %.2f  E/atom %.6f Ha  converged %s  gap at pi/2a %.3f eV"
           % (d, R["E"] / 2, R["converged"], (E[-1, 1] - E[-1, 0]) * HA))
 
@@ -63,7 +63,7 @@ def unfolded(d):
             C = C @ U
         for k in (K, K - G2):                             # the two primitive k of each K
             for b in range(2):
-                W = lu.weights(C[:, b], np.array([k, 0, 0]),
+                W = ish.weights(C[:, b], np.array([k, 0, 0]),
                                np.zeros(2, int), T, 1, S=res[d]["S"][iK])[0]
                 # -K carries the complex-conjugate orbital: same weight at -k
                 pts += [(s * k, res[d]["Eb"][iK, b] - EF0, W, b) for s in (1, -1)]
@@ -82,9 +82,9 @@ np.savez(os.path.join(HERE, "data", "h_dimer.npz"), deltas=deltas, gap=gap, dE=d
          **{"pts_%.2f" % d: data[d] for d in deltas})
 
 # ideal primitive band for reference
-P1 = lu.run(lu.chain("H", A0), [24, 1, 1], smearing=0.001)
+P1 = ish.run(ish.chain("H", A0), [24, 1, 1], smearing=0.001)
 kf = np.linspace(-np.pi / A0, np.pi / A0, 241)
-Ep = lu.bands(P1, np.column_stack([kf, 0 * kf, 0 * kf]))[0][:, 0] * HA - EF0
+Ep = ish.bands(P1, np.column_stack([kf, 0 * kf, 0 * kf]))[0][:, 0] * HA - EF0
 
 # isolated H2 (same PBE/STO-3G), as a molecular reference: sigma_g/sigma_u at the short bond
 # 2 - delta, and the energy per atom of H2 at its equilibrium bond length

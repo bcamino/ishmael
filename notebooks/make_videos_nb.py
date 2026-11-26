@@ -44,7 +44,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation, PillowWriter
 from IPython.display import Image, display
-import ishmael as lu
+import ishmael as ish
 from ishmael.unfold import ao_map, candidate_k, weights, resolve_degenerate
 from pyscf.pbc import dft, scf
 
@@ -88,15 +88,15 @@ code(r"""
 N, NK, SIGMA = 4, 24, 0.001
 PATTERN, AMP = [+1, +1, -1, -1], 0.3
 
-prim = lu.chain("H", A0)
-P = lu.run(prim, [NK, 1, 1], smearing=SIGMA)
+prim = ish.chain("H", A0)
+P = ish.run(prim, [NK, 1, 1], smearing=SIGMA)
 occ = np.array(P["mf"].mo_occ)[:, 0]
 EF = P["eps"][np.argmin(abs(occ - 1.0)), 0] * HA
 kz = np.pi / A0
 kf = np.linspace(-kz, kz, 241)
-Ep = lu.bands(P, np.column_stack([kf, 0 * kf, 0 * kf]))[0][:, 0] * HA - EF
+Ep = ish.bands(P, np.column_stack([kf, 0 * kf, 0 * kf]))[0][:, 0] * HA - EF
 
-sc = lu.supercell(prim, [N, 1, 1])
+sc = ish.supercell(prim, [N, 1, 1])
 kpts = sc.make_kpts([NK // N, 1, 1], wrap_around=True)
 mf = dft.KRKS(sc, kpts).density_fit()
 mf.xc = "pbe"
@@ -346,7 +346,7 @@ they close into a polygon and the sum vanishes ($W = 0$).
 
 code(r"""
 K0 = 2 * np.pi * (1 / 3) / (N * A0)
-E4, C4 = lu.bands(S4, np.array([[K0, 0, 0], [K0 + 1e-3, 0, 0]]))
+E4, C4 = ish.bands(S4, np.array([[K0, 0, 0], [K0 + 1e-3, 0, 0]]))
 c = C4[0][:, 0]
 cand4 = candidate_k(prim, sc, np.array([K0, 0, 0]))[:, 0]
 cand4 = cand4[np.argsort(cand4)]
@@ -420,8 +420,8 @@ deltas = np.round(np.arange(0, 0.401, 0.02), 3)
 Kd = np.linspace(0, np.pi / (2 * A0), 31)
 dframes = []
 for d in deltas:
-    R_ = lu.run(dimer_chain(d), [12, 1, 1], smearing=0.001)
-    E_, C_ = lu.bands(R_, np.column_stack([Kd, 0 * Kd, 0 * Kd]))
+    R_ = ish.run(dimer_chain(d), [12, 1, 1], smearing=0.001)
+    E_, C_ = ish.bands(R_, np.column_stack([Kd, 0 * Kd, 0 * Kd]))
     pts = []
     for iK, K in enumerate(Kd):
         Cm = np.array(C_[iK], complex)
@@ -483,9 +483,9 @@ G4 = 2 * np.pi / (N * A0)
 fr6 = []
 for k in ks6:
     Kk = k - np.round(k / G4) * G4
-    Ep_, Cp_ = lu.bands(P, np.array([[k, 0, 0], [k + 1e-3, 0, 0]]))
+    Ep_, Cp_ = ish.bands(P, np.array([[k, 0, 0], [k + 1e-3, 0, 0]]))
     psi_p = Cp_[0][0, 0] * sum(np.exp(1j * k * n * A0) * chi(x - n * A0) for n in range(-6, 18))
-    E4_, C4_ = lu.bands(S4, np.array([[Kk, 0, 0], [Kk + 1e-3, 0, 0]]))
+    E4_, C4_ = ish.bands(S4, np.array([[Kk, 0, 0], [Kk + 1e-3, 0, 0]]))
     w = weights(C4_[0], np.array([k, 0, 0]), np.zeros(N, int), T4, 1)
     b = int(np.argmax(w)); cc = C4_[0][:, b]
     psi_s = np.sqrt(N) * sum(np.exp(1j * Kk * l * N * A0) * cc[j] * chi(x - j * A0 - l * N * A0)

@@ -10,7 +10,7 @@ import os, sys
 import numpy as np
 import matplotlib.pyplot as plt
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 
 A0, HA = 2.0, 27.211386
 OUT = os.path.join(HERE, "figures")
@@ -20,9 +20,9 @@ plt.rcParams.update({"font.size": 10, "axes.edgecolor": MUTED, "axes.labelcolor"
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False,
                      "axes.spines.right": False, "legend.frameon": False, "figure.dpi": 150})
 
-prim = lu.chain("H", A0)
-P = lu.run(prim, [24, 1, 1], smearing=0.001)
-S = lu.run(lu.supercell(prim, [2, 1, 1]), [12, 1, 1], smearing=0.001)
+prim = ish.chain("H", A0)
+P = ish.run(prim, [24, 1, 1], smearing=0.001)
+S = ish.run(ish.supercell(prim, [2, 1, 1]), [12, 1, 1], smearing=0.001)
 occ = np.array(P["mf"].mo_occ)[:, 0]
 EF = P["eps"][np.argmin(abs(occ - 1.0)), 0] * HA
 print("E per atom: primitive %.8f Ha, 2x %.8f Ha, difference %.1e Ha"
@@ -30,9 +30,9 @@ print("E per atom: primitive %.8f Ha, 2x %.8f Ha, difference %.1e Ha"
 
 kz = np.pi / A0
 k = np.linspace(-kz, kz, 241)
-Ep = lu.bands(P, np.column_stack([k, 0 * k, 0 * k]))[0][:, 0] * HA - EF
+Ep = ish.bands(P, np.column_stack([k, 0 * k, 0 * k]))[0][:, 0] * HA - EF
 K = np.linspace(-kz, kz, 241)                 # beyond the 2x zone: the bands repeat
-Es = lu.bands(S, np.column_stack([K, 0 * K, 0 * K]))[0] * HA - EF
+Es = ish.bands(S, np.column_stack([K, 0 * K, 0 * K]))[0] * HA - EF
 inside = abs(K) <= kz / 2 + 1e-9
 print("2x bands span %.3f .. %.3f eV; primitive %.3f .. %.3f eV"
       % (Es[inside].min(), Es[inside].max(), Ep.min(), Ep.max()))

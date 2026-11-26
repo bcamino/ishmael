@@ -9,7 +9,7 @@ same crystal sampled the same way. Usage: python si_calc.py [basis] [n]
 import os, sys, time
 import numpy as np
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 from pyscf.pbc.dft import gen_grid
 
 HA, BOHR = 27.211386, 0.52917721092
@@ -18,23 +18,23 @@ n = int(sys.argv[2]) if len(sys.argv) > 2 else 2
 t0 = time.time()
 M = [[-1, 1, 1], [1, -1, 1], [1, 1, -1]]
 
-prim = lu.silicon(basis=basis)
+prim = ish.silicon(basis=basis)
 if basis.startswith("gth"):
     prim.pseudo = "gth-pbe"; prim.build()
-conv = lu.supercell(prim, M)
+conv = ish.supercell(prim, M)
 if basis.startswith("gth"):
     conv.pseudo = "gth-pbe"; conv.build()
 print("prim nao %d, conv nao %d, conv atoms %d" % (prim.nao_nr(), conv.nao_nr(), conv.natm))
 print("conv lattice (Å):\n", np.round(conv.lattice_vectors() * BOHR, 4))
 
 Kc = conv.make_kpts([n, n, n], wrap_around=True) / BOHR
-kp = np.concatenate([lu.candidate_k(prim, conv, K) for K in Kc])
+kp = np.concatenate([ish.candidate_k(prim, conv, K) for K in Kc])
 print("conv %d k  ->  prim %d k" % (len(Kc), len(kp)))
 
 # all-electron: atom-centred (Becke) grids; the uniform FFT grid would need ~600^3 points
-P = lu.run(prim, None, kpts=kp, grids=gen_grid.BeckeGrids(prim))
+P = ish.run(prim, None, kpts=kp, grids=gen_grid.BeckeGrids(prim))
 print("prim E = %.8f Ha converged %s (%.0f s)" % (P["E"], P["converged"], time.time() - t0))
-C4 = lu.run(conv, [n, n, n], grids=gen_grid.BeckeGrids(conv))
+C4 = ish.run(conv, [n, n, n], grids=gen_grid.BeckeGrids(conv))
 print("conv E/4 = %.8f Ha, diff %.1e Ha, converged %s (%.0f s)"
       % (C4["E"] / 4, C4["E"] / 4 - P["E"], C4["converged"], time.time() - t0))
 
@@ -56,22 +56,22 @@ def segs(points, counts):
 
 L, G, X, W, K = [.5, .5, .5], [0, 0, 0], [1, 0, 0], [1, .5, 0], [.75, .75, 0]
 pth = segs([L, G, X, W, K, G], [17, 20, 10, 7, 21])
-Ep = lu.bands(P, pth)[0] * HA
+Ep = ish.bands(P, pth)[0] * HA
 print("primitive path done (%.0f s)" % (time.time() - t0))
 Xs, Ms, Rs = [.5, 0, 0], [.5, .5, 0], [.5, .5, .5]
 cpth = segs([G, Xs, Ms, G, Rs], [12, 12, 17, 15])
-Ec = lu.bands(C4, cpth)[0] * HA
+Ec = ish.bands(C4, cpth)[0] * HA
 print("conventional path done (%.0f s)" % (time.time() - t0))
 
 upth = segs([L, G, X, W, K, G], [9, 10, 5, 4, 11])
-Eu, Cu = lu.bands(C4, upth)
-U = lu.unfold(prim, dict(cell=conv, kpts=upth, eps=Eu, C=Cu))
+Eu, Cu = ish.bands(C4, upth)
+U = ish.unfold(prim, dict(cell=conv, kpts=upth, eps=Eu, C=Cu))
 Bp = 2 * np.pi * np.linalg.inv(prim.lattice_vectors() * BOHR).T
 Wu = []
 for uu, k in zip(U, upth):
     d = [np.linalg.norm((q - k) @ np.linalg.inv(Bp) - np.round((q - k) @ np.linalg.inv(Bp))) for q in uu["k"]]
     Wu.append(uu["W"][int(np.argmin(d))])
-Epu = lu.bands(P, upth)[0] * HA
+Epu = ish.bands(P, upth)[0] * HA
 print("unfolding done (%.0f s)" % (time.time() - t0))
 
 iG = int(np.argmin(np.linalg.norm(C4["kpts"], axis=1)))

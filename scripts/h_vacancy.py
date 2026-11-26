@@ -14,7 +14,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pyscf.pbc import gto
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 
 A0, N, VSITE, HA, BOHR = 2.0, 8, 4, 27.211386, 0.52917721092
 OUT = os.path.join(HERE, "figures")
@@ -45,7 +45,7 @@ for name, lab in labels.items():
     cell = chain_cell(lab)
     # 4 k points: restricted PySCF rounds the electrons summed over k to an even number,
     # so an odd count per cell needs an even number of k points (7 x 4 = 28 is exact)
-    res[name] = R = lu.run(cell, [4, 1, 1], smearing=0.001)
+    res[name] = R = ish.run(cell, [4, 1, 1], smearing=0.001)
     assert abs(np.sum(R["mf"].mo_occ) / 4 - cell.nelectron) < 1e-6
     occ = np.array(R["mf"].mo_occ)
     i = np.unravel_index(np.argmin(abs(occ - 1.0)), occ.shape)
@@ -58,14 +58,14 @@ Kf = np.linspace(0, 0.5, 25)                              # fractions of 2pi/(N 
 Kabs = 2 * np.pi * Kf / (N * A0)
 data = {}
 for name, R in res.items():
-    E, C = lu.bands(R, np.column_stack([Kabs, 0 * Kabs, 0 * Kabs]))
+    E, C = ish.bands(R, np.column_stack([Kabs, 0 * Kabs, 0 * Kabs]))
     pts = []
     for iK, K in enumerate(Kabs):
         ks = (K + np.arange(N) * 2 * np.pi / (N * A0) + np.pi / A0) % (2 * np.pi / A0) - np.pi / A0
         for b in range(E.shape[1]):
             c = np.zeros(N, complex)
             c[sites[name]] = C[iK][:, b]                  # zero on the empty site (noghost)
-            W = np.array([lu.weights(c[:, None], np.array([k, 0, 0]), np.zeros(N, int),
+            W = np.array([ish.weights(c[:, None], np.array([k, 0, 0]), np.zeros(N, int),
                                      np.column_stack([t, 0 * t, 0 * t]), 1)[0] for k in ks])
             # share of the orbital on the vacancy site (Mulliken, ghost only)
             pts += [(k, E[iK, b] * HA - EF["perfect"], w, b) for k, w in zip(ks, W)]
@@ -92,7 +92,7 @@ np.savez(os.path.join(HERE, "data", "h_vacancy_8x.npz"),
 # ------------------------------------------------------------------ figure
 kz = np.pi / A0
 kf = np.linspace(-0.5, 0.5, 241)
-Ep = lu.bands(res["perfect"] | {"mf": lu.run(lu.chain("H", A0), [24, 1, 1], smearing=0.001)["mf"]},
+Ep = ish.bands(res["perfect"] | {"mf": ish.run(ish.chain("H", A0), [24, 1, 1], smearing=0.001)["mf"]},
               np.column_stack([2 * np.pi * kf / A0, 0 * kf, 0 * kf]))[0][:, 0] * HA - EF["perfect"]
 fig, axs = plt.subplots(1, 3, figsize=(12, 4.2), sharey=True, gridspec_kw=dict(wspace=0.08))
 for ax, name, ttl in zip(axs, ("perfect", "ghost", "noghost"),

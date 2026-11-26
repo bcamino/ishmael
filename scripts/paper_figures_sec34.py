@@ -5,7 +5,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pyscf import gto
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 
 A0 = 2.0
 OUT = os.path.join(HERE, "figures")
@@ -14,7 +14,7 @@ STYLE = {2: ("#2a78d6", "s", "2×"), 3: ("#eb6834", "^", "3×"), 4: ("#1baf7a", 
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": MUTED, "axes.labelcolor": INK,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False,
                      "axes.spines.right": False, "legend.frameon": False, "figure.dpi": 150})
-prim = lu.chain("H", A0)
+prim = ish.chain("H", A0)
 Sn = [1.0] + [gto.M(atom=f"H 0 0 0; H {n*A0} 0 0", basis="sto-3g", unit="A", spin=0,
                     verbose=0).intor("int1e_ovlp")[0, 1] for n in range(1, 6)]
 kk = np.linspace(0, np.pi / A0, 300)
@@ -26,10 +26,10 @@ kp = np.abs(P["kpts"][:, 0]); ax.plot(kp, np.abs(P["C"][:, 0, 0]), "o", ms=6, mf
                                       mec=INK, mew=1.3, ls="none", label="primitive cell")
 for N, nk in ((2, 12), (3, 8), (4, 6)):
     d = np.load(os.path.join(HERE, "data", f"h_chain_{N}x_a2.0_nk{nk}.npz"))
-    sc = lu.supercell(prim, [N, 1, 1])
+    sc = ish.supercell(prim, [N, 1, 1])
     res = dict(cell=sc, kpts=d["kpts"], C=d["C"], eps=d["eps"])
     pts = []
-    for u in lu.unfold(prim, res):
+    for u in ish.unfold(prim, res):
         for b in range(u["C"].shape[1]):
             m = np.argmax(u["W"][:, b])
             pts.append((abs(u["k"][m, 0]), np.mean(np.abs(u["C"][:, b])) * np.sqrt(N)))

@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import to_rgb
 from pyscf import gto
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
-import ishmael as lu
+import ishmael as ish
 
 A0, HA, BOHR = 3.0, 27.211386, 0.52917721092
 OUT = os.path.join(HERE, "figures")
@@ -57,8 +57,8 @@ def colour(pop):
 
 
 # ------------------------------------------------------------------ calculations
-prim = lu.chain("Li", A0)
-P = lu.run(prim, [24, 1, 1], smearing=0.001)
+prim = ish.chain("Li", A0)
+P = ish.run(prim, [24, 1, 1], smearing=0.001)
 occ = np.array(P["mf"].mo_occ)
 EF = 0.5 * (max(P["eps"][occ > 1.5]) + min(P["eps"][occ < 0.5])) * HA
 iF = np.argmin(abs(occ[:, 1] - 1.0)); EF = P["eps"][iF, 1] * HA       # half-filled level
@@ -73,11 +73,11 @@ kabs = 2 * np.pi * kfine / A0
 np.savez(os.path.join(HERE, "data", "li_chain_prim_a3.0_nk24.npz"), kfrac=P["kfrac"], kpts=P["kpts"],
          eps=P["eps"], C=P["C"], S=P["S"], E=P["E"], occ=occ)
 
-sc = lu.supercell(prim, [2, 1, 1])
-R2 = lu.run(sc, [12, 1, 1], smearing=0.001)
+sc = ish.supercell(prim, [2, 1, 1])
+R2 = ish.run(sc, [12, 1, 1], smearing=0.001)
 np.savez(os.path.join(HERE, "data", "li_chain_2x_a3.0_nk12.npz"), kfrac=R2["kfrac"], kpts=R2["kpts"],
          eps=R2["eps"], C=R2["C"], E=R2["E"])
-U2 = lu.unfold(prim, R2)
+U2 = ish.unfold(prim, R2)
 W2 = np.array([u["W"] for u in U2])
 print(f"primitive E = {P['E']:.8f} Ha; 2x E/2 - E_prim = {(R2['E']/2 - P['E'])*1e6:+.3f} uHa; "
       f"sum W in [{W2.sum(1).min():.6f}, {W2.sum(1).max():.6f}], min max W = {W2.max(1).min():.6f}")
@@ -287,9 +287,9 @@ Kd = sc.get_abs_kpts(np.array([[f, 0, 0] for f in Kdisc]))
 Ed, Cd = R2["mf"].get_bands(Kd)
 Ed, Cd = np.array(Ed) * HA - EF, np.array(Cd)
 Sd = np.array(sc.pbc_intor("int1e_ovlp", kpts=Kd))
-prim_ao, trans = lu.ao_map(prim, sc)
+prim_ao, trans = ish.ao_map(prim, sc)
 res = dict(cell=sc, kpts=Kd / BOHR, C=Cd, eps=Ed / HA)
-unfK = lu.unfold(prim, res)
+unfK = ish.unfold(prim, res)
 MK = ["o", "s", "D"]
 
 fig = plt.figure(figsize=(12, 4.8))

@@ -2,18 +2,18 @@
 import sys, time
 import numpy as np
 sys.path.insert(0, ".")
-import ishmael as lu
+import ishmael as ish
 
 t0 = time.time()
-prim = lu.chain("He", 2.0)
-P = lu.run(prim, [24, 1, 1])
+prim = ish.chain("He", 2.0)
+P = ish.run(prim, [24, 1, 1])
 kp = P["kpts"][:, 0]
 print(f"primitive: E = {P['E']:.8f} Ha, converged {P['converged']} ({time.time()-t0:.1f} s)")
 for N in (2, 3, 4):
     t0 = time.time()
-    sc = lu.supercell(prim, [N, 1, 1])
-    R = lu.run(sc, [24 // N, 1, 1])
-    U = lu.unfold(prim, R)
+    sc = ish.supercell(prim, [N, 1, 1])
+    R = ish.run(sc, [24 // N, 1, 1])
+    U = ish.unfold(prim, R)
     W = np.array([u["W"] for u in U])                    # [nK, N, nb]
     sums = W.sum(axis=1)
     errs = []
@@ -31,14 +31,14 @@ for N in (2, 3, 4):
 
 # ---- k2gamma round trip: fold primitive k orbitals into a Gamma supercell, unfold back
 from pyscf.pbc.tools import k2gamma
-P4 = lu.run(prim, [4, 1, 1])
+P4 = ish.run(prim, [4, 1, 1])
 scell, phase = k2gamma.get_phase(prim, P4["mf"].kpts, kmesh=[4, 1, 1])
 scell.dimension, scell.low_dim_ft_type = 1, "inf_vacuum"; scell.build()
 # supercell orbitals c = sum_k phase_{R,k} a(k): Gamma-point orbitals of the 4x cell
 Ck = P4["C"]                                          # [nk, nao, nmo]
 Cg = np.einsum("Rk,kum->Rukm", phase, Ck).reshape(4 * prim.nao_nr(), -1)
 fake = dict(cell=scell, kpts=np.zeros((1, 3)), C=Cg[None], eps=np.ravel(P4["eps"])[None])
-U = lu.unfold(prim, fake, resolve=False)[0]
+U = ish.unfold(prim, fake, resolve=False)[0]
 kin = np.ravel(P4["kpts"][:, 0])
 kout = U["k"][np.argmax(U["W"], axis=0), 0]
 print("k2gamma round trip: k in  =", np.round(kin, 4))
