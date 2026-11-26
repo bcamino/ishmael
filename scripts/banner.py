@@ -1,4 +1,4 @@
-"""Banner for the repository (docs/ishmael_banner.png, 1280 x 640, the GitHub social-preview
+"""Banner for the repository (docs/ishmael_banner.png, 2560 x 1280, twice the GitHub social-preview
 size): the white whale rising from a sea of folded bands.
 
 The sea is the band of the H chain folded into a 4x supercell, repeated along the width:
@@ -127,5 +127,5 @@ ax.text(-0.1, 3.05, "In Supercells, Hidden Momenta Are Easily Located", fontfami
 ax.text(-0.1, 2.35, "band folding and unfolding for chemists", fontfamily=SERIF,
         fontsize=16, color="#8fa9c0", va="center", ha="left", zorder=7)
 
-fig.savefig(os.path.join(OUT, "ishmael_banner.png"), dpi=100, facecolor=NIGHT)
+fig.savefig(os.path.join(OUT, "ishmael_banner.png"), dpi=200, facecolor=NIGHT)
 print("written docs/ishmael_banner.png")
