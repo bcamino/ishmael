@@ -1,6 +1,7 @@
 """The cells simulated for graphene and silicon, built from the same cell objects as the
 calculations (ishmael.cells).
 
+Two rows, sized for one column of text:
 (a) graphene, primitive cell (2 C)        (b) graphene, 3x3 supercell (18 C)
 (c) silicon, primitive fcc cell (2 Si)    (d) silicon, conventional cubic cell (8 Si)
 -> ../figures/figT_cells_gr_si.png
@@ -58,7 +59,7 @@ def graphene_panel(ax, cell, title, n_env=5):
                     arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.2, shrinkA=0, shrinkB=0))
         ax.text(*(v[:2] * 1.08), lab, fontsize=9, color=INK, ha="center", va="center")
     ax.set_aspect("equal"); ax.axis("off")
-    ax.set_title(title, loc="left", fontsize=10, weight="bold", color=INK)
+    ax.set_title(title, loc="left", fontsize=10, weight="bold", color=INK, y=1.0)
 
 
 def box3d(ax, A, origin=np.zeros(3), **kw):
@@ -98,18 +99,29 @@ def si_panel(ax, show_prim_atoms, title):
         ax.scatter(*x, s=55 if inside else 22, color=(ORANGE if show_prim_atoms else BLUE)
                    if inside else GRID, edgecolor="white", linewidth=0.6, depthshade=False)
     ax.view_init(elev=18, azim=-62)
-    ax.set_box_aspect((1, 1, 1)); ax.set_axis_off()
-    ax.set_title(title, loc="left", fontsize=10, weight="bold", color=INK)
+    ax.set_box_aspect((1, 1, 1), zoom=1.3); ax.set_axis_off()
+    ax.set_title(title, loc="left", fontsize=10, weight="bold", color=INK, y=1.0)
 
 
-fig = plt.figure(figsize=(12, 3.6))
-ax = fig.add_subplot(1, 4, 1)
-graphene_panel(ax, ish.graphene(), "(a) graphene, primitive\n2 C atoms")
-ax = fig.add_subplot(1, 4, 2)
-graphene_panel(ax, ish.supercell(ish.graphene(), [3, 3, 1]), "(b) graphene, 3×3 supercell\n18 C atoms")
-ax = fig.add_subplot(1, 4, 3, projection="3d")
-si_panel(ax, True, "(c) Si, primitive fcc cell\n2 atoms (inside the cubic cell)")
-ax = fig.add_subplot(1, 4, 4, projection="3d")
-si_panel(ax, False, "(d) Si, cubic cell\n8 atoms")
-fig.savefig(os.path.join(OUT, "figT_cells_gr_si.png"), bbox_inches="tight")
+# two rows, sized for one column of text: graphene on the first row, silicon on the second
+fig = plt.figure(figsize=(5.2, 5.6))
+gs = fig.add_gridspec(2, 2, hspace=0.05, wspace=0.08)
+panels = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]),
+          fig.add_subplot(gs[1, 0], projection="3d"), fig.add_subplot(gs[1, 1], projection="3d")]
+graphene_panel(panels[0], ish.graphene(), "")
+graphene_panel(panels[1], ish.supercell(ish.graphene(), [3, 3, 1]), "")
+si_panel(panels[2], True, "")
+si_panel(panels[3], False, "")
+# titles on a common baseline in each row (equal-aspect panels shrink by different amounts)
+fig.canvas.draw()
+titles = ["(a) graphene: 2 C", "(b) graphene 3×3: 18 C",
+          "(c) Si, fcc: 2 Si", "(d) Si, cubic: 8 Si"]
+for row in (0, 1):
+    axs = panels[2 * row:2 * row + 2]
+    top = max(ax.get_position().y1 for ax in axs)
+    for ax, t in zip(axs, titles[2 * row:2 * row + 2]):
+        x0 = gs[row, axs.index(ax)].get_position(fig).x0
+        fig.text(x0, top + 0.01, t, fontsize=10, weight="bold", color=INK, ha="left",
+                 va="bottom")
+fig.savefig(os.path.join(OUT, "figT_cells_gr_si.png"), bbox_inches="tight", dpi=300)
 print("figure written")

@@ -1,7 +1,7 @@
 """Figures for Sections 3.1-3.3 of the paper: the H chain (a = 2.0 Å, STO-3G).
 
-figA_ao_to_bloch.png    (a) H 1s STO-3G and its Gaussians, (b) overlaps with neighbours,
-                        (c) a copy of the 1s orbital on every atom
+figA_ao_to_bloch.png    (a) a copy of the 1s orbital on every atom, (b) H 1s STO-3G and its
+                        Gaussians, (c) overlaps with neighbours
 figA2_bloch.png         Bloch function phi^k(x) at k = 0, 1/8, 1/4, 1/2 of 2pi/a, with the
                         phase arrows e^{ikR} and the next-atom rotation
 figH_bloch_surface.png  Re phi^k(x) for all k: 3D surface and top view
@@ -62,8 +62,8 @@ def g_factor(k):
 
 # ===================================================================== Figure A
 fig = plt.figure(figsize=(11, 6.4))
-gs = fig.add_gridspec(2, 2, height_ratios=[1, 0.75], hspace=0.45, wspace=0.25)
-ax = fig.add_subplot(gs[0, 0])
+gs = fig.add_gridspec(2, 2, height_ratios=[0.75, 1], hspace=0.45, wspace=0.25)
+ax = fig.add_subplot(gs[1, 0])
 r = np.linspace(0, 3.0, 600)
 for i in range(3):
     ax.plot(r, prim_gauss(r, i), "-", color=PRIMS[i], lw=1.2,
@@ -76,10 +76,10 @@ ax.text(A0 + 0.03, ao(0) * 0.30, "a (next\natom)", color=MUTED, fontsize=8)
 ax.set_xlabel("r (Å)")
 ax.set_ylabel("χ$_{1s}$(r)  (bohr$^{-3/2}$)")
 ax.legend(fontsize=7.5, loc="upper right")
-ax.set_title("(a) H 1s, STO-3G: 3 Gaussians", loc="left", fontsize=10.5, weight="bold",
+ax.set_title("(b) H 1s, STO-3G: 3 Gaussians", loc="left", fontsize=10.5, weight="bold",
              color=INK)
 
-ax = fig.add_subplot(gs[0, 1])
+ax = fig.add_subplot(gs[1, 1])
 Rs = np.arange(0, 5) * A0
 Ss = [overlap(R) for R in Rs]
 ax.bar(range(5), Ss, color=[INK] + [BLUE] * 4, width=0.55)
@@ -89,10 +89,10 @@ ax.set_yscale("log")
 ax.set_ylim(1e-10, 5)
 ax.set_xticks(range(5), [f"{R:g} Å\n(R = {i}a)" for i, R in enumerate(Rs)], fontsize=8)
 ax.set_ylabel("S(R) = ⟨χ$_{1s}$(x)|χ$_{1s}$(x − R)⟩")
-ax.set_title("(b) Overlap with neighbours", loc="left", fontsize=10.5, weight="bold",
+ax.set_title("(c) Overlap with neighbours", loc="left", fontsize=10.5, weight="bold",
              color=INK)
 
-ax = fig.add_subplot(gs[1, :])
+ax = fig.add_subplot(gs[0, :])
 x = np.linspace(-1.0, 16.8, 3000)
 for n in range(0, 9):
     ax.fill_between(x, ao(x - n * A0) / ao(0), color=BLUE, alpha=0.12, lw=0)
@@ -103,7 +103,7 @@ ax.set_xlim(x[0], x[-1]); ax.set_ylim(-0.38, 1.15)
 ax.set_yticks([0, 1]); ax.spines["left"].set_bounds(0, 1)
 ax.set_ylabel("χ$_{1s}$(x − R) / χ$_{1s}$(0)")
 ax.set_xlabel("position along the chain x (Å)   (one H atom every 2 Å)")
-ax.set_title("(c) A copy of the 1s orbital on every atom of the chain", loc="left",
+ax.set_title("(a) A copy of the 1s orbital on every atom of the chain", loc="left",
              fontsize=10.5, weight="bold", color=INK)
 fig.savefig(os.path.join(OUT, "figA_ao_to_bloch.png"), bbox_inches="tight")
 plt.close(fig)

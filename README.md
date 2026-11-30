@@ -64,6 +64,7 @@ only plot need the corresponding calculation first:
 | `scripts/graphene_vacancy.py`, `scripts/graphene_vacancy_states.py` | `scripts/graphene_vacancy_figures.py` |
 | `scripts/si_calc.py` | `scripts/si_figures.py` |
 | `scripts/sige_parents.py`, `scripts/sige_alloy.py <class>` (one per configuration, 0–15) | `scripts/sige_figures.py pbe 0,1,...,15` |
+| `scripts/li_chain_figures.py` | `scripts/li_supercell_coefficients.py` |
 
 These scripts run their own calculation and draw their figure in one go:
 `scripts/paper_figures_sec35.py`, `scripts/h_chain_problem_figure.py`, `scripts/h_dimer.py`, `scripts/h_vacancy.py`,
